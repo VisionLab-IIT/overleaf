@@ -72,7 +72,7 @@ function AccountInfoSection() {
     <>
       <h3 id="update-account-info">{t('update_account_info')}</h3>
       <form id="account-info-form" onSubmit={handleSubmit}>
-        {hasAffiliationsFeature ? null : (
+        {hasAffiliationsFeature || isExternalAuthenticationSystemUsed ? null : (
           <ReadOrWriteFormGroup
             id="email-input"
             type="email"

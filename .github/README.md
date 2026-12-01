@@ -67,6 +67,11 @@ Upstream releases are merged from `upstream` into `latexium`, never rebased.
   the Trash/library block; the lower block's items are factored into
   `lowerItems`. Without a registered module the sidebar renders as upstream.
 
+* Account settings page (LaTeXium: the contact e-mail is edited in the settings
+  dialog): `account-info-section.tsx` hides the e-mail field when external
+  authentication is used (it was read-only there); nothing changes without it.
+  The name fields and the Update button are unchanged.
+
 * Applied AI proposals (a few lines, so the editor does not open the modal
   "Document Updated Externally" on every Apply and History says what it was):
   `services/web/frontend/js/features/ide-react/context/editor-manager-context.tsx`
