@@ -60,6 +60,13 @@ Upstream releases are merged from `upstream` into `latexium`, never rebased.
   `services/web/config/settings.defaults.js` lists the three keys with empty
   defaults. They replace `projectListNameExtras` (bd157a9f52).
 
+* Project list sidebar (LaTeXium: a control zone with Help, Admin, settings
+  and the account menu): extension point `sidebarControlZone`
+  (`sidebar-ds-nav.tsx`, default `[]` in `services/web/config/settings.defaults.js`).
+  A module component replaces the Help/Account section and is rendered below
+  the Trash/library block; the lower block's items are factored into
+  `lowerItems`. Without a registered module the sidebar renders as upstream.
+
 * Applied AI proposals (a few lines, so the editor does not open the modal
   "Document Updated Externally" on every Apply and History says what it was):
   `services/web/frontend/js/features/ide-react/context/editor-manager-context.tsx`

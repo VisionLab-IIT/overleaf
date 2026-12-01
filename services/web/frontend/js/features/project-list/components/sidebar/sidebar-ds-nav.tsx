@@ -37,6 +37,11 @@ function SidebarDsNav({
     active?: boolean
     inLibrary?: boolean
   }> = dsNavLibraryLinkModule?.import.default
+  // LaTeXium: a module may replace the lower section (Help, Account, theme)
+  // with its own control zone; Trash and the library link then stay above it.
+  const [sidebarControlZoneModule] = importOverleafModules('sidebarControlZone')
+  const SidebarControlZone: JSXElementConstructor<object> | undefined =
+    sidebarControlZoneModule?.import.default
   const { mousePos, getHandleProps, getTargetProps } = usePersistedResize({
     name: 'project-sidebar',
   })
@@ -49,6 +54,40 @@ function SidebarDsNav({
     <>
       <Trash size={20} />
       <span className="ds-nav-page-switcher-item-label">{t('trash')}</span>
+    </>
+  )
+
+  const lowerItems = (
+    <>
+      {DsNavLibraryLink && (
+        <DsNavLibraryLink
+          active={activePage === 'library' && !trashActive}
+          inLibrary={activePage === 'library'}
+        />
+      )}
+      {/* The trash view defaults to the location the user is navigating from: the
+          library trash when on the library, the project trash everywhere else. */}
+      {activePage === 'library' ? (
+        <a
+          href="/library/trashed"
+          className={trashItemClassName}
+          aria-current={isTrashActive ? 'page' : undefined}
+        >
+          {trashItemContent}
+        </a>
+      ) : (
+        <button
+          type="button"
+          className={trashItemClassName}
+          aria-current={isTrashActive ? 'page' : undefined}
+          onClick={() => selectFilter('trashed')}
+        >
+          {trashItemContent}
+        </button>
+      )}
+      <div className="project-list-sidebar-survey-wrapper">
+        <SurveyWidgetDsNav />
+      </div>
     </>
   )
 
@@ -82,38 +121,15 @@ function SidebarDsNav({
           scrolledUp && 'show-shadow'
         )}
       >
-        <SidebarLowerSection showThemeToggle>
-          {DsNavLibraryLink && (
-            <DsNavLibraryLink
-              active={activePage === 'library' && !trashActive}
-              inLibrary={activePage === 'library'}
-            />
-          )}
-          {/* The trash view defaults to the location the user is navigating from: the
-          library trash when on the library, the project trash everywhere else. */}
-          {activePage === 'library' ? (
-            <a
-              href="/library/trashed"
-              className={trashItemClassName}
-              aria-current={isTrashActive ? 'page' : undefined}
-            >
-              {trashItemContent}
-            </a>
-          ) : (
-            <button
-              type="button"
-              className={trashItemClassName}
-              aria-current={isTrashActive ? 'page' : undefined}
-              onClick={() => selectFilter('trashed')}
-            >
-              {trashItemContent}
-            </button>
-          )}
-          <div className="project-list-sidebar-survey-wrapper">
-            <SurveyWidgetDsNav />
-          </div>
-        </SidebarLowerSection>
+        {SidebarControlZone ? (
+          <>{lowerItems}</>
+        ) : (
+          <SidebarLowerSection showThemeToggle>
+            {lowerItems}
+          </SidebarLowerSection>
+        )}
       </div>
+      {SidebarControlZone && <SidebarControlZone />}
       <div
         {...getHandleProps({
           style: {

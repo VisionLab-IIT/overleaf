@@ -996,6 +996,7 @@ module.exports = {
     projectListActions: [],
     projectListColumns: [],
     projectListStyle: [],
+    sidebarControlZone: [],
     adminUserLibrary: [],
     gitBridge: [],
     publishModalDropdownButton: [],
