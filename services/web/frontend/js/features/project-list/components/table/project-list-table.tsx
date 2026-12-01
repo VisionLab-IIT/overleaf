@@ -8,6 +8,17 @@ import OLTable from '@/shared/components/ol/ol-table'
 import OLFormCheckbox from '@/shared/components/ol/ol-form-checkbox'
 import MaterialIcon from '@/shared/components/material-icon'
 import { useFeatureFlag } from '@/shared/context/split-test-context'
+import importOverleafModules from '../../../../../macros/import-overleaf-module.macro'
+
+// modules may add columns after the title (see project-list-table-row.tsx) and
+// a list style (LaTeXium: Classic / Modern): Control is rendered above the
+// table, useClassName() returns the class names the table gets
+const projectListColumns = importOverleafModules('projectListColumns') as {
+  import: { Header: React.ElementType }
+}[]
+const projectListStyle = importOverleafModules('projectListStyle') as {
+  import: { Control?: React.ElementType; useClassName?: () => string }
+}[]
 
 function SortBtn({ onClick, text, iconType, screenReaderText }: SortBtnProps) {
   return (
@@ -52,115 +63,138 @@ function ProjectListTable() {
     }
   }, [selectedProjects, visibleProjects])
 
+  const styleClassNames = projectListStyle.map(({ import: m }) =>
+    m.useClassName ? m.useClassName() : ''
+  )
+
   return (
-    <OLTable className="project-dash-table" container={false} hover>
-      <caption className="visually-hidden">{t('projects_list')}</caption>
-      <thead className="visually-hidden-max-md">
-        <tr>
-          <th
-            className="dash-cell-checkbox d-none d-md-table-cell"
-            aria-label={t('select_projects')}
-          >
-            <OLFormCheckbox
-              autoComplete="off"
-              onChange={handleAllProjectsCheckboxChange}
-              checked={
-                visibleProjects.length === selectedProjects.length &&
-                visibleProjects.length !== 0
+    <>
+      {projectListStyle.map(({ import: { Control } }, index) =>
+        Control ? <Control key={index} /> : null
+      )}
+      <OLTable
+        className={['project-dash-table', ...styleClassNames]
+          .filter(Boolean)
+          .join(' ')}
+        container={false}
+        hover
+      >
+        <caption className="visually-hidden">{t('projects_list')}</caption>
+        <thead className="visually-hidden-max-md">
+          <tr>
+            <th
+              className="dash-cell-checkbox d-none d-md-table-cell"
+              aria-label={t('select_projects')}
+            >
+              <OLFormCheckbox
+                autoComplete="off"
+                onChange={handleAllProjectsCheckboxChange}
+                checked={
+                  visibleProjects.length === selectedProjects.length &&
+                  visibleProjects.length !== 0
+                }
+                disabled={visibleProjects.length === 0}
+                aria-label={t('select_all_projects')}
+                inputRef={checkAllRef}
+              />
+            </th>
+            <th
+              className="dash-cell-name"
+              aria-label={t('title')}
+              aria-sort={
+                sort.by === 'title'
+                  ? sort.order === 'asc'
+                    ? 'ascending'
+                    : 'descending'
+                  : undefined
               }
-              disabled={visibleProjects.length === 0}
-              aria-label={t('select_all_projects')}
-              inputRef={checkAllRef}
-            />
-          </th>
-          <th
-            className="dash-cell-name"
-            aria-label={t('title')}
-            aria-sort={
-              sort.by === 'title'
-                ? sort.order === 'asc'
-                  ? 'ascending'
-                  : 'descending'
-                : undefined
-            }
-          >
-            <SortByButton
-              column="title"
-              text={t('title')}
-              sort={sort}
-              onClick={() => handleSort('title')}
-            />
-          </th>
-          <th
-            className="dash-cell-date-owner d-md-none"
-            aria-label={t('date_and_owner')}
-          >
-            {t('date_and_owner')}
-          </th>
-          <th
-            className="dash-cell-owner d-none d-md-table-cell"
-            aria-label={t('owner')}
-            aria-sort={
-              sort.by === 'owner'
-                ? sort.order === 'asc'
-                  ? 'ascending'
-                  : 'descending'
-                : undefined
-            }
-          >
-            <SortByButton
-              column="owner"
-              text={t('owner')}
-              sort={sort}
-              onClick={() => handleSort('owner')}
-            />
-          </th>
-          <th
-            className="dash-cell-date d-none d-md-table-cell"
-            aria-label={t('last_modified')}
-            aria-sort={
-              sort.by === 'lastUpdated'
-                ? sort.order === 'asc'
-                  ? 'ascending'
-                  : 'descending'
-                : undefined
-            }
-          >
-            <SortByButton
-              column="lastUpdated"
-              text={t('last_modified')}
-              sort={sort}
-              onClick={() => handleSort('lastUpdated')}
-            />
-          </th>
-          <th className="dash-cell-tag d-md-none" aria-label={t('tags')}>
-            {t('tags')}
-          </th>
-          <th className="dash-cell-actions" aria-label={t('actions')}>
-            {t('actions')}
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {visibleProjects.length > 0 ? (
-          visibleProjects.map(p => (
-            <ProjectListTableRow
-              project={p}
-              selected={selectedProjects.some(({ id }) => id === p.id)}
-              key={p.id}
-            />
-          ))
-        ) : (
-          <tr className="no-projects">
-            <td className="text-center" colSpan={5}>
-              {isSharedWorkspaceEnabled && searchText
-                ? t('no_projects_match_query', { query: searchText })
-                : t('no_projects')}
-            </td>
+            >
+              <SortByButton
+                column="title"
+                text={t('title')}
+                sort={sort}
+                onClick={() => handleSort('title')}
+              />
+            </th>
+            <th
+              className="dash-cell-date-owner d-md-none"
+              aria-label={t('date_and_owner')}
+            >
+              {t('date_and_owner')}
+            </th>
+            {projectListColumns.map(({ import: { Header } }, index) => (
+              <th
+                key={index}
+                className="dash-cell-extra d-none d-md-table-cell"
+              >
+                <Header />
+              </th>
+            ))}
+            <th
+              className="dash-cell-owner d-none d-md-table-cell"
+              aria-label={t('owner')}
+              aria-sort={
+                sort.by === 'owner'
+                  ? sort.order === 'asc'
+                    ? 'ascending'
+                    : 'descending'
+                  : undefined
+              }
+            >
+              <SortByButton
+                column="owner"
+                text={t('owner')}
+                sort={sort}
+                onClick={() => handleSort('owner')}
+              />
+            </th>
+            <th
+              className="dash-cell-date d-none d-md-table-cell"
+              aria-label={t('last_modified')}
+              aria-sort={
+                sort.by === 'lastUpdated'
+                  ? sort.order === 'asc'
+                    ? 'ascending'
+                    : 'descending'
+                  : undefined
+              }
+            >
+              <SortByButton
+                column="lastUpdated"
+                text={t('last_modified')}
+                sort={sort}
+                onClick={() => handleSort('lastUpdated')}
+              />
+            </th>
+            <th className="dash-cell-tag d-md-none" aria-label={t('tags')}>
+              {t('tags')}
+            </th>
+            <th className="dash-cell-actions" aria-label={t('actions')}>
+              {t('actions')}
+            </th>
           </tr>
-        )}
-      </tbody>
-    </OLTable>
+        </thead>
+        <tbody>
+          {visibleProjects.length > 0 ? (
+            visibleProjects.map(p => (
+              <ProjectListTableRow
+                project={p}
+                selected={selectedProjects.some(({ id }) => id === p.id)}
+                key={p.id}
+              />
+            ))
+          ) : (
+            <tr className="no-projects">
+              <td className="text-center" colSpan={5}>
+                {isSharedWorkspaceEnabled && searchText
+                  ? t('no_projects_match_query', { query: searchText })
+                  : t('no_projects')}
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </OLTable>
+    </>
   )
 }
 

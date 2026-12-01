@@ -48,13 +48,17 @@ Upstream releases are merged from `upstream` into `latexium`, never rebased.
   before `ShowHistoryButton`, and `services/web/config/settings.defaults.js`
   lists the key with an empty default (Overleaf's macro fails on an unknown key).
 
-* Project list extension point (a few lines, so the project list can show
-  LaTeXium's "AI" badge after the name of each project with AI access on):
-  `services/web/frontend/js/features/project-list/components/table/project-list-table-row.tsx`
-  renders the components registered under `projectListNameExtras`, each with
-  the row's `project`, right after the project's name link, and
-  `services/web/config/settings.defaults.js` lists the key with an empty
-  default.
+* Project list (LaTeXium: an Invite someone icon in the Actions column and its
+  phone-menu entry, an AI access column, a Classic / Modern list style):
+  `project-list-table-row.tsx`, `project-list-table.tsx`, `actions-cell.tsx`
+  and `dropdown/actions-dropdown.tsx` render the components registered under
+  `projectListActions` (exports `Button` and `MenuItem`, each with the row's
+  `project`), `projectListColumns` (exports `Header`, `Cell` and `CompactInfo`;
+  the column sits after the title, `CompactInfo` in the phone layout's info
+  line) and `projectListStyle` (exports `Control`, rendered above the table,
+  and `useClassName()`, whose result is added to the table's classes);
+  `services/web/config/settings.defaults.js` lists the three keys with empty
+  defaults. They replace `projectListNameExtras` (bd157a9f52).
 
 * Applied AI proposals (a few lines, so the editor does not open the modal
   "Document Updated Externally" on every Apply and History says what it was):

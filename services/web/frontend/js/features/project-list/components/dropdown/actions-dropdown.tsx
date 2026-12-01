@@ -19,6 +19,14 @@ import RenameProjectButton from '../table/cells/action-buttons/rename-project-bu
 import MaterialIcon from '@/shared/components/material-icon'
 import OLSpinner from '@/shared/components/ol/ol-spinner'
 
+import importOverleafModules from '../../../../../macros/import-overleaf-module.macro'
+
+// modules may add menu entries (LaTeXium: Invite someone); each exports
+// MenuItem, rendered as a list item like the others
+const projectListActions = importOverleafModules('projectListActions') as {
+  import: { MenuItem?: React.ElementType }
+}[]
+
 type ActionDropdownProps = {
   project: Project
 }
@@ -49,6 +57,9 @@ function ActionsDropdown({ project }: ActionDropdownProps) {
             </li>
           )}
         </RenameProjectButton>
+        {projectListActions.map(({ import: { MenuItem } }, index) =>
+          MenuItem ? <MenuItem key={index} project={project} /> : null
+        )}
         <CopyProjectButton project={project}>
           {(text, handleOpenModal) => (
             <li role="none">
